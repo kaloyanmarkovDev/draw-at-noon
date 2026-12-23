@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Draw at Noon</title>
+<meta name="claude:search" content="Draw at Noon is a 3D wild west duel you play with your body. Stand in front of a webcam with your hands down, wait for the church bell and raise your hand like a revolver: the game measures your reflex and your draw speed. Ten wanted gunslingers, an endless mode, a five-shot speed test and duels for two players at one camera. Space or a tap also works.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Zilla+Slab:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* printed wanted posters against a hot street. Read from 2-3 metres, so words in play are huge */
+:root{color-scheme:light;--ink:#2a1509;--paper:#ecd6a6;--paper2:#d9bb80;--red:#a3231a;--sand:#c79c6c;--pale:#fff1d0}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--sand);color:var(--ink);font:500 18px/1.45 "Zilla Slab",Rockwell,Georgia,serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,.n{font-family:Rye,Rockwell,Georgia,serif;font-weight:400;line-height:1.02;margin:0;text-wrap:balance}p{margin:0}
+button{font:700 20px/1.1 "Zilla Slab",Rockwell,serif;cursor:pointer;border:0;border-radius:4px;min-height:48px;padding:10px 18px;background:var(--ink);color:var(--pale)}button.go{background:var(--red)}button.line{background:none;box-shadow:inset 0 0 0 2px currentColor}
+button:hover{filter:brightness(1.15)}button:active{transform:translateY(2px)}:focus-visible{outline:4px solid #ffb52e;outline-offset:3px}[hidden]{display:none!important}#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="A western street"></canvas>
+<style>
+.scr{position:fixed;inset:0;overflow:auto;z-index:3}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#menu{display:flex;padding:22px max(22px,5vw);background:linear-gradient(90deg,#2a1509d9,#2a150966 45%,#2a150900 66%)}#menu>div{width:min(440px,100%);margin:auto 0;color:var(--pale)}
+#menu h1{font-size:clamp(50px,min(9vw,15vh),104px);line-height:.9}#menu p{font-size:20px;margin:14px 0 18px;max-width:34ch}.stack{display:grid;gap:9px}.stack button{min-height:56px;font-size:24px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--paper);color:var(--ink)}.stack button.go{background:var(--red);color:#fff}.stack small{font-size:16px;font-weight:500}
+#menu .row{margin-top:12px}#menu .row button{font-size:17px;min-height:44px;color:inherit}.seg{display:flex;border-radius:4px;box-shadow:inset 0 0 0 2px var(--pale);overflow:hidden}.seg button{background:none;border-radius:0}#menu .seg button[aria-pressed=true]{background:var(--pale);color:var(--ink)}
+</style>
+<main id="menu" class="scr"><div><h1>Draw at Noon</h1><p id="mLead"></p>
+  <div class="stack"><button class="go" id="bWanted">Wanted list <small id="mBeat"></small></button><button id="bTest">Speed test <small>5 shots</small></button><button id="bLast">Last one standing <small id="mStreak"></small></button><button id="bTwo">Two players <small id="mTwo"></small></button><button id="bRec">Your records <small id="mBest"></small></button></div>
+  <div class="row"><div class="seg" role="group" aria-label="Play with"><button id="iCam">Camera</button><button id="iKey">Key or tap</button></div><button class="line" id="bSound">Sound on</button></div></div></main>
+<style>
+.sheet{padding:26px max(18px,5vw) 60px;background:#4a2c18;color:var(--pale)}.sheet header{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1160px;margin:0 auto 20px}.sheet h2{font-size:clamp(36px,6vw,58px)}.sheet button{background:var(--pale);color:var(--ink)}.in{max-width:1160px;margin:0 auto}
+#posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}#posters button{padding:14px 12px 12px;border-radius:2px;background:linear-gradient(160deg,var(--paper),var(--paper2));color:var(--ink);display:grid;justify-items:center;gap:4px;position:relative;box-shadow:0 5px 14px #0007}#posters b{font:400 27px/1 Rye,Rockwell,serif;letter-spacing:.02em}#posters img{width:100%;aspect-ratio:1;object-fit:cover;background:#b9955c;filter:sepia(.55) contrast(1.05);border:2px solid var(--ink)}#posters span{font:400 20px/1.1 Rye,Rockwell,serif;min-height:44px;display:grid;place-items:center}#posters small{font-size:16px;font-weight:500}#posters button:disabled{cursor:default;filter:none}#posters button:disabled img{filter:brightness(0) opacity(.75)}
+#posters i{position:absolute;top:59%;left:50%;transform:translate(-50%,-50%) rotate(-9deg);font:400 24px/1 Rye,serif;color:var(--red);border:4px solid;padding:5px 9px;border-radius:5px;background:#ecd6a6e8}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin-bottom:26px}.nums .n{font-size:46px;display:block;white-space:nowrap;color:#ffcf73}#bars{display:flex;align-items:flex-end;gap:5px;height:220px;margin:34px 0 8px;border-bottom:3px solid var(--pale)}#bars div{flex:1;max-width:46px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}#bars u{background:#ffcf73}#bars s{background:#c8492f}
+.key{display:inline-block;width:14px;height:14px;margin:0 6px 0 14px;vertical-align:-1px}
+</style>
+<section id="wanted" class="scr sheet" hidden><header><h2>Wanted</h2><button data-home>Back</button></header><div class="in" id="posters"></div></section>
+<section id="rec" class="scr sheet" hidden><header><h2>Your records</h2><button data-home>Back</button></header><div class="in"><div class="nums" id="nums"></div><div id="bars"></div><p id="barN"></p><div class="row" style="margin-top:28px"><button id="bClear">Clear records</button><button id="bYes" hidden style="background:var(--red);color:#fff">Yes, delete them</button></div></div></section>
+<style>
+#hud{position:fixed;inset:0;z-index:2;pointer-events:none;color:var(--pale);text-shadow:0 2px 0 #2a1509,0 0 16px #2a1509aa}#hud>div{position:absolute}#nameL,#nameR{top:18px;font:400 clamp(22px,3.4vw,38px)/1.1 Rye,serif;max-width:38vw}#nameL{left:max(18px,3vw)}#nameR{right:max(18px,3vw);text-align:right}.pip{display:flex;gap:7px;margin-top:8px}#nameR .pip{justify-content:flex-end}.pip svg{width:30px;height:30px;fill:#2a150988;stroke:var(--pale);stroke-width:1.5}.pip .y{fill:#ffcf73}
+#big{left:0;right:0;top:7%;text-align:center;font:400 clamp(40px,min(7.4vw,13vh),96px)/1 Rye,serif;padding:0 12px}#big small{display:block;font:700 clamp(21px,3vw,34px)/1.25 "Zilla Slab",serif;margin-top:12px}#big.draw{color:#fff;font-size:clamp(90px,min(19vw,34vh),250px);top:9%}
+#times{left:50%;bottom:5vh;transform:translateX(-50%);display:flex;gap:clamp(14px,3.5vw,52px);text-align:center;background:#2a1509d0;border-radius:8px;padding:14px 26px;text-shadow:none}#times .n{display:block;font-size:clamp(32px,5.4vw,70px);color:#ffcf73;white-space:nowrap}#times span{font-size:19px}
+#flash{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:#fff1d0}#dark{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(closest-side,#0000 40%,#1a0b04)}
+#quit{position:fixed;z-index:4;left:max(18px,3vw);bottom:18px;font-size:17px;min-height:44px}
+#cam{position:fixed;z-index:2;right:max(18px,3vw);bottom:18px;width:clamp(130px,17vw,230px);border:4px solid var(--paper);border-radius:4px;background:var(--ink)}#cam.large{z-index:4;right:50%;transform:translateX(50%);top:3vh;bottom:auto;width:min(92vw,calc(60vh*4/3),860px)}
+#setup{position:fixed;z-index:4;left:0;right:0;bottom:0;min-height:26vh;background:var(--paper);display:grid;place-content:center;justify-items:center;gap:9px;padding:16px 22px 20px;text-align:center}#setup h2{font-size:clamp(30px,5.4vw,60px)}#setup p{font-size:20px;max-width:58ch}
+#card{display:grid;place-items:center;padding:18px;background:#2a150999}#card>div{background:linear-gradient(160deg,var(--paper),var(--paper2));padding:28px 32px;width:min(600px,100%);display:grid;gap:14px;border-radius:3px;box-shadow:0 12px 40px #000a}#card h2{font-size:clamp(38px,7vw,64px)}#cB{font-size:20px}#cB .nums{margin:6px 0 10px;grid-template-columns:repeat(3,minmax(0,1fr))}#cB .n{font-size:clamp(28px,5vw,42px);color:var(--red)}#cH{font-size:17px}
+</style>
+<div id="flash"></div><div id="dark"></div>
+<div id="hud" hidden><div id="nameL"></div><div id="nameR"></div><div id="big" role="status"></div><div id="times" hidden></div></div>
+<button id="quit" hidden>Leave</button><canvas id="cam" width="640" height="480" hidden aria-label="Camera picture with your body points"></canvas>
+<section id="setup" hidden><h2 id="sT"></h2><p id="sP" role="status"></p><div class="row" id="sB"></div></section>
+<section id="card" class="scr" hidden><div role="dialog" aria-labelledby="cT"><h2 id="cT"></h2><div id="cB"></div><div class="row"><button class="go" id="cGo"></button><button id="cAlt"></button></div><p id="cH"></p></div></section>
+<!-- Raise v= everywhere here on each release, so browsers never mix old and new files -->
+<script type="importmap">{"imports":{"./js/foes.js":"./js/foes.js?v=1","./js/hands.js":"./js/hands.js?v=1","./js/people.js":"./js/people.js?v=1","./js/shapes.js":"./js/shapes.js?v=1","./js/sound.js":"./js/sound.js?v=1","./js/store.js":"./js/store.js?v=1","./js/tracker.js":"./js/tracker.js?v=1","./js/world.js":"./js/world.js?v=1"}}</script>
+<script>addEventListener("error",e=>{if(/webgl/i.test(e.message||""))document.getElementById("mLead").textContent="This browser has 3D graphics switched off. Turn on hardware acceleration in its settings, or try Chrome or Edge on another computer."})</script>
+<script type="module" src="js/main.js?v=1"></script>
+</body>
+</html>
